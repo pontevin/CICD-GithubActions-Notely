@@ -8,6 +8,9 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: 'read'
+      id-token: 'write'
 
     steps:
       - name: Check out code
@@ -23,3 +26,18 @@ jobs:
 
       - name: Build Project
         run: npm run build
+
+      - id: "auth"
+        uses: "google-github-actions/auth@v2"
+        with:
+          workload_identity_provider: "projects/472362161835/locations/global/workloadIdentityPools/github/providers/my-repo"
+          service_account: "cloud-run-deployer@project-5f875b2f-aeed-49be-83e.iam.gserviceaccount.com"
+
+      - name: "Set up Cloud SDK"
+        uses: "google-github-actions/setup-gcloud@v3"
+
+      - name: "Use gcloud CLI"
+        run: "gcloud info"
+
+      - name: "Build and Deploy Docker Image to Google Artifact Registry"
+        run: "gcloud builds submit --tag europe-west10-docker.pkg.dev/project-5f875b2f-aeed-49be-83e/notely-ar-repo/notely:latest ."
